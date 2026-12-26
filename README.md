@@ -4,6 +4,7 @@ Aplicación estática de análisis de telemetría RCZ de karting 4T.
 - Importa archivos RCZ localmente; no se suben al servidor.
 - Las sesiones importadas se guardan en IndexedDB del navegador.
 - Compara vueltas, velocidad GPS, delta, trazadas y aceleraciones estimadas.
+- Pestaña Pilotos: importa dos RCZ a la vez, asigna nombres, selecciona las vueltas de forma independiente y compara sesiones en el mismo circuito.
 - Incluye una sesión de demostración sintética, sin telemetría personal.
 - Exporta informe (imprimir/guardar como PDF) y CSV.
 
