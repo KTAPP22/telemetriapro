@@ -36,7 +36,7 @@ export function factualAnswer(question,f,lastZone=null){
   answer={text:`Mejor vuelta: V${f.best.n}, ${fms(f.best.ms)}. Vuelta seleccionada: V${f.lap.n}, ${fms(f.lap.ms)}. Referencia: V${f.ref.n}, ${fms(f.ref.ms)}. Diferencia: ${delta(f.lap.ms-f.ref.ms)}. Peor vuelta válida: V${f.worst.n}, ${fms(f.worst.ms)}.`};
  }else if(/velocidad max|velocidad min|punta|km\/h/.test(t)){
   answer={text:`V${f.lap.n}: máxima ${speed(f.lap.vmax)} y mínima ${speed(f.lap.vmin)}. Referencia V${f.ref.n}: máxima ${speed(f.ref.vmax)} y mínima ${speed(f.ref.vmin)}. La velocidad no indica por sí sola el estado del motor ni la posición de los pedales.`};
- }else if(/perd|gan[oa] tiempo|analiza|diagnost|diferencia|compar|prioridad|problema de mi|donde soy|mejorar mi tiempo|donde.*mejorar/.test(t)){
+ }else if(/perd|pierd|gan[oa] tiempo|analiza|diagnost|diferencia|compar|prioridad|problema de mi|donde soy|mejorar mi tiempo|donde.*mejorar/.test(t)){
   if(!f.alignment.ok)answer={text:'Se pueden comparar los tiempos totales, pero no localizar pérdidas: '+f.alignment.reason+'. Selecciona una vuelta con datos GPS compatibles.'};
   else if(f.lap===f.ref)answer={text:`Estás comparando V${f.lap.n} consigo misma. Selecciona otra vuelta en «Vuelta a evaluar» para localizar pérdidas frente a la mejor.`};
   else if(!f.losses.length)answer={text:`No hay zonas con pérdida superior a medio milisegundo respecto a V${f.ref.n}. Delta total: ${delta(f.lap.ms-f.ref.ms)}.`};

@@ -1,8 +1,8 @@
 import {parseRCZ} from './parser.js';
 import {align, sampleAt, frameOffset, detectCurves, curveStats, ideal, median, zoneDeltas, zoneGeometry} from './analysis.js?v=4';
 import {makeDemo} from './demo.js';
-import {engineerChatMarkup,mountEngineerChat,deactivateEngineerChat} from './engineer-ui.js?v=6';
-import {idealBounds} from './engineer-chat.js?v=6';
+import {engineerChatMarkup,mountEngineerChat,deactivateEngineerChat} from './engineer-ui.js?v=7';
+import {idealBounds} from './engineer-chat.js?v=7';
 const $=s=>document.querySelector(s);
 const colors={a:'#4b9fff',b:'#ffb45c',grid:'#303640',axis:'#a1aab8',bright:'#f1f5fa',loss:'#ff757f'};
 const nav=[['overview','▦','Resumen'],['compare','⇄','Comparar'],['pilots','♟','Pilotos'],['replay','▷','Replay'],['engineer','⚙','Ingeniero'],['history','▤','Historial']];
