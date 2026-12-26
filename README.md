@@ -29,3 +29,7 @@ Las ocho zonas espaciales se dibujan sobre la vuelta de análisis con límites c
 
 ## Replay
 Selecciona directamente Vuelta A y Vuelta B dentro de Replay, de la sesión activa, otra sesión del mismo circuito o de los dos pilotos cargados. Cambiar cualquiera de las vueltas reinicia la reproducción desde meta sin modificar la selección de Comparar o Pilotos.
+
+## Ingeniero IA
+El chat calcula métricas de la vuelta seleccionada frente a la mejor vuelta de la sesión: zonas, velocidades, regularidad, vuelta ideal y calidad GPS. No requiere red, API ni modelo lingüístico para estas respuestas. Los datos de demo se identifican como simulados. Las zonas de las respuestas abren el mapa.
+Para preguntas abiertas se puede activar voluntariamente un modelo Qwen2.5 0.5B Instruct cuantizado mediante WebLLM 0.2.89 en un worker del navegador. Requiere WebGPU, conexión para descargar pesos y memoria disponible. La inferencia se realiza localmente; no se envían archivos RCZ a un servidor de inferencia. Se suministra contexto cualitativo, y se rechazan respuestas generativas con cifras. Los consejos generativos pueden ser incorrectos y se etiquetan separadamente de los cálculos. Si no funciona, el chat de cálculos sigue disponible. El dictado y la lectura opcional usan la API de voz del navegador/sistema, que puede utilizar servicios remotos. Las conversaciones se conservan en memoria durante la visita, no en el historial de RCZ.
