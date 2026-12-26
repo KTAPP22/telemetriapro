@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {parseRCZ} from './parser.js';
+import {parseRCZ,readRCZFile} from './parser.js';
 import {makeDemo} from './demo.js';
 import {align, sampleAt, detectCurves, curveStats, zoneDeltas, ideal, endurance, frameOffset, zoneGeometry, ZONE_BOUNDS} from './analysis.js';
 const s=makeDemo(),a=s.laps[2],b=s.laps[8];
@@ -27,5 +27,7 @@ const i=ideal(a,s,s.laps.map(lap=>({lap,session:s})),Array.from({length:9},(_,i)
 let e=endurance(s.laps.map(l=>l.n===9?{...l,ms:l.ms+10000}:l));assert(e.outliers.includes(9));assert(e.clean.n<e.all.n);assert.equal(e.chunks.reduce((sum,c)=>sum+c.n,0),e.all.n);
 assert.equal(frameOffset({...s,id:'a',demo:false,gpsOrigin:null},{...s,id:'b',demo:false,gpsOrigin:null}),null);
 try{await parseRCZ(new ArrayBuffer(16));assert.fail('accepted invalid RCZ')}catch(err){assert.notEqual(err.message,'accepted invalid RCZ')}
-if(process.argv[2]){const raw=fs.readFileSync(process.argv[2]),r=await parseRCZ(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength));const v=r.laps.find(l=>l.points.length);assert(v);checkZoneGeometry(v);assert.equal(v.points[0][0],0);assert.equal(v.points.at(-1)[0],v.ms);assert(r.analysisVersion===3);assert(v.quality.samples>0);assert(r.laps.filter(l=>l.points.length).every(l=>l.quality.gaps===0&&l.quality.invalid===0));console.log('Archivo RCZ comprobado:',r.laps.length,'vueltas;',r.laps.filter(l=>l.points.length).length,'con GPS.')}
+await assert.rejects(()=>readRCZFile(new File([], 'empty.rcz')),/vacío/);
+await assert.rejects(()=>readRCZFile(new File(['not a zip'], 'wrong.rcz')),/RCZ\/ZIP/);
+if(process.argv[2]){const raw=fs.readFileSync(process.argv[2]),r=await parseRCZ(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength));const reopened=await readRCZFile(new File([raw],'descarga.sin-extension-reconocida',{type:'application/octet-stream'}));assert.equal(reopened.best,r.best);assert.equal(reopened.laps.length,r.laps.length);const NativeDS=globalThis.DecompressionStream;try{globalThis.DecompressionStream=function(format){if(format==='deflate-raw')throw new TypeError('unsupported');return new NativeDS(format)};const compatible=await readRCZFile(new File([raw],'sesion.rcz'));assert.deepEqual(compatible.laps,r.laps);assert.equal(compatible.best,r.best)}finally{globalThis.DecompressionStream=NativeDS}const v=r.laps.find(l=>l.points.length);assert(v);checkZoneGeometry(v);assert.equal(v.points[0][0],0);assert.equal(v.points.at(-1)[0],v.ms);assert(r.analysisVersion===3);assert(v.quality.samples>0);assert(r.laps.filter(l=>l.points.length).every(l=>l.quality.gaps===0&&l.quality.invalid===0));console.log('Archivo RCZ comprobado:',r.laps.length,'vueltas;',r.laps.filter(l=>l.points.length).length,'con GPS.')}
 console.log('Pruebas de análisis correctas.');

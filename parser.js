@@ -3,6 +3,29 @@ const byId=(files,id,kind='1',device='100')=>files.get('channel_'+kind+'_'+devic
 function lower(a,x){let l=0,r=a.length;while(l<r){let m=(l+r)>>1;if(a[m]<x)l=m+1;else r=m}return l}
 function finite(v){return typeof v==='number'&&Number.isFinite(v)}
 function checked(v,msg){if(!v)throw Error(msg)}
+// Some iOS Safari versions implement gzip but not raw DEFLATE streams.
+async function inflateZipMember(arr,crc,raw){
+ checked(typeof DecompressionStream!=='undefined','Este navegador no admite descompresión. Actualiza iOS/Safari.');
+ let stream,blob=new Blob([arr]);
+ try{stream=new DecompressionStream('deflate-raw')}
+ catch{
+  // ZIP supplies the CRC32 and original size required by a gzip trailer.
+  const header=new Uint8Array([31,139,8,0,0,0,0,0,0,255]),tail=new Uint8Array(8),v=new DataView(tail.buffer);
+  v.setUint32(0,crc,true);v.setUint32(4,raw,true);
+  blob=new Blob([header,arr,tail]);stream=new DecompressionStream('gzip');
+ }
+ return new Uint8Array(await new Response(blob.stream().pipeThrough(stream)).arrayBuffer())
+}
+export async function readRCZFile(file){
+ checked(file&&file.size>0,'El archivo está vacío. Descárgalo de nuevo desde Archivos.');
+ checked(file.size<100*1024*1024,'Archivo superior a 100 MB.');
+ let buf;
+ try{buf=await file.arrayBuffer()}catch{
+  try{buf=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.onabort=()=>reject(Error('Lectura cancelada'));reader.readAsArrayBuffer(file)})}
+  catch{throw Error('No se pudo leer el archivo. Comprueba que se ha descargado por completo en Archivos y vuelve a seleccionarlo.')}
+ }
+ return parseRCZ(buf,file.name||'sesion.rcz')
+}
 export async function unzip(buf){
  const u=new Uint8Array(buf),d=new DataView(buf);let p=u.length-22;
  while(p>=Math.max(0,u.length-65557)&&d.getUint32(p,true)!==0x06054b50)p--;
@@ -11,7 +34,7 @@ export async function unzip(buf){
  checked(count<=300,'Demasiados canales en el fichero.');
  for(let i=0;i<count;i++){
   checked(off+46<=u.length&&d.getUint32(off,true)===0x02014b50,'Directorio ZIP dañado.');
-  const method=d.getUint16(off+10,true),len=d.getUint32(off+20,true),raw=d.getUint32(off+24,true),nl=d.getUint16(off+28,true),xl=d.getUint16(off+30,true),cl=d.getUint16(off+32,true),local=d.getUint32(off+42,true);
+  const method=d.getUint16(off+10,true),crc=d.getUint32(off+16,true),len=d.getUint32(off+20,true),raw=d.getUint32(off+24,true),nl=d.getUint16(off+28,true),xl=d.getUint16(off+30,true),cl=d.getUint16(off+32,true),local=d.getUint32(off+42,true);
   const name=new TextDecoder().decode(u.subarray(off+46,off+46+nl));off+=46+nl+xl+cl;total+=raw;
   checked(total<=160*1024*1024,'Fichero demasiado grande una vez descomprimido.');
   if(!/^(session\.json|sessionfragment\.json|trackId\.json|channel_1_\d+_0_\d+_[01])$/.test(name))continue;
@@ -19,7 +42,7 @@ export async function unzip(buf){
   let start=local+30+d.getUint16(local+26,true)+d.getUint16(local+28,true);
   checked(start+len<=u.length,'Canal ZIP incompleto.');
   let arr=u.slice(start,start+len);
-  if(method===8){checked(typeof DecompressionStream!=='undefined','Este navegador no admite descompresión. Prueba Chrome o Safari actualizado.');arr=new Uint8Array(await new Response(new Blob([arr]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+  if(method===8){arr=await inflateZipMember(arr,crc,raw)}
   else checked(method===0,'Método de compresión ZIP no compatible.');
   checked(arr.length===raw,'Longitud de canal incorrecta.');out.set(name,arr);
  }
