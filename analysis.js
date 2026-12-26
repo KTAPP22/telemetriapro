@@ -36,7 +36,18 @@ function alignImpl(a,b,sa,sb){
  if(p95==null||p95>12||maxGap>30||back>10||coverage<.98)return {ok:false,reason:'Correspondencia espacial insuficiente (desvío, huecos o retrocesos).',...diagnostics};
  return {ok:true,...diagnostics,sample(f){const x=clamp(f,0,1)*a.length;let lo=0,hi=anchors.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(anchors[mid].x<x)lo=mid+1;else hi=mid}const q=anchors[lo],p=anchors[Math.max(0,lo-1)],u=q.x===p.x?0:(x-p.x)/(q.x-p.x);return p.p.map((v,i)=>Number.isFinite(v)&&Number.isFinite(q.p[i])?v+(q.p[i]-v)*u:null)}}
 }
-export function zoneDeltas(a,alignment,bounds=Array.from({length:9},(_,i)=>i/8)){
+export const ZONE_BOUNDS=Object.freeze(Array.from({length:9},(_,i)=>i/8));
+const zoneCache=new WeakMap();
+export function zoneGeometry(l){
+ if(!hasTrace(l))return [];
+ if(zoneCache.has(l))return zoneCache.get(l);
+ const zones=ZONE_BOUNDS.slice(1).map((b,i)=>{
+  const a=ZONE_BOUNDS[i],start=a*l.length,end=b*l.length;
+  return {i:i+1,a,b,start,end,mid:sampleAt(l,(start+end)/2),points:[sampleAt(l,start),...l.points.filter(p=>p[1]>start&&p[1]<end),sampleAt(l,end)]};
+ });
+ zoneCache.set(l,zones);return zones
+}
+export function zoneDeltas(a,alignment,bounds=ZONE_BOUNDS){
  if(!alignment?.ok)return [];return bounds.slice(1).map((b,i)=>{let f=bounds[i],p=sampleAt(a,a.length*f),q=sampleAt(a,a.length*b),u=alignment.sample(f),v=alignment.sample(b);return {i:i+1,a:f,b,delta:q[0]-p[0]-(v[0]-u[0]),l0:p[0],l1:q[0],refMs:v[0]-u[0],ms:q[0]-p[0]}})
 }
 export function detectCurves(l){

@@ -23,3 +23,6 @@ Los canales RCZ GPS v1 están interpretados según el archivo de prueba; las ace
 
 ### Pruebas
 Ejecuta `node tests.mjs` en Node.js reciente; opcionalmente pasa una ruta a un RCZ propio como argumento. No se incluye telemetría privada en el repositorio.
+
+## Zonas del trazado
+Las ocho zonas espaciales se dibujan sobre la vuelta de análisis con límites comunes a los deltas. Desde meta, cada zona representa un octavo de la distancia GPS de esa vuelta; los colores y las etiquetas Z1–Z8 coinciden con la lista de diferencias por zonas. Se pueden seleccionar desde el mapa o desde la comparación. No son sectores oficiales. Las pestañas independientes Curvas y Conducción se han retirado; se conserva el informe técnico y la vuelta ideal en Ingeniero.
