@@ -12,3 +12,14 @@ Aplicación estática de análisis de telemetría RCZ de karting 4T.
 En Settings → Pages, selecciona **Deploy from a branch**, rama **main**, carpeta **/ (root)** y guarda. La web utiliza HTML, CSS y JavaScript, sin compilación ni dependencias externas.
 
 Los canales RCZ GPS v1 están interpretados según el archivo de prueba; las aceleraciones se estiman mediante la velocidad y el rumbo. No se registran pedales reales. El historial es local y no se sincroniza entre dispositivos.
+
+## Motor de análisis v3
+- Conserva las muestras originales RCZ reconocidas; comprueba saltos, huecos, frecuencia y puntos aislados corregidos. Si la trazada no es válida conserva los tiempos y no presenta métricas espaciales.
+- Proyección monótona de la vuelta de referencia sobre la trayectoria de análisis, con origen GPS común, criterios explícitos de desvío/huecos y rechazo de comparaciones incompatibles.
+- Curvas geométricas estimadas, métricas de velocidad y desaceleración, vuelta ideal por tramos, replay por tiempo, patrones repetidos y bloques de resistencia. No hay sensor de pedales ni causalidad inferida.
+- Comparativas de dos trazadas; hasta cuatro sesiones en tabla y gráfico de ritmo. Los circuitos se organizan a partir de sesiones importadas.
+- Copia de seguridad JSON y comparativas guardadas localmente; las sesiones antiguas se conservan. Reimporta los RCZ originales para recuperar las muestras nativas sin perder metadatos personales.
+- Los límites de correspondencia son criterios técnicos de admisión, no precisión absoluta del dispositivo. La vuelta ideal no es una vuelta garantizada.
+
+### Pruebas
+Ejecuta `node tests.mjs` en Node.js reciente; opcionalmente pasa una ruta a un RCZ propio como argumento. No se incluye telemetría privada en el repositorio.
